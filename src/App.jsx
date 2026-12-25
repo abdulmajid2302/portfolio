@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Routes, Route, useLocation } from 'react-router-dom';
@@ -38,6 +38,14 @@ const App = () => {
     }
   }, [darkMode]);
 
+  useLayoutEffect(() => {
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  }, [location.pathname, location.hash]);
+
   useEffect(() => {
     if (location.pathname === '/' && location.hash) {
       const id = location.hash.slice(1);
@@ -46,8 +54,7 @@ const App = () => {
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 150);
     } else {
-      window.scrollTo(0, 0);
-      setTimeout(() => ScrollTrigger.refresh(), 60);
+      setTimeout(() => ScrollTrigger.refresh(), 80);
     }
   }, [location.pathname, location.hash]);
 
