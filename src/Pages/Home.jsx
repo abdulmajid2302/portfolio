@@ -1,18 +1,19 @@
-import React from 'react';
 import HeroSection from '../Components/HeroSection';
-import AboutSection from '../Components/AboutSection';
+import ManifestoSection from '../Components/ManifestoSection';
 import ProjectsSection from '../Components/ProjectsSection';
+import AboutSection from '../Components/AboutSection';
 import SkillsSection from '../Components/SkillsSection';
 import Education from '../Components/Education';
 
-const Home = () => {
+const Home = ({ darkMode, onOpenProject, onDownloadCV, onCopyEmail }) => {
   return (
     <>
-      <HeroSection />
+      <HeroSection darkMode={darkMode} onDownloadCV={onDownloadCV} />
+      <ManifestoSection />
+      <ProjectsSection onOpenProject={onOpenProject} />
       <AboutSection />
-      <ProjectsSection />
       <SkillsSection />
-      <Education />
+      <Education onCopyEmail={onCopyEmail} />
     </>
   );
 };

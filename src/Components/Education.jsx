@@ -1,331 +1,240 @@
-import { useState } from 'react';
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaUniversity, FaSchool, FaPaperPlane, FaGraduationCap, FaCalendarAlt, FaAward } from 'react-icons/fa';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { FiArrowUpRight, FiCopy, FiCheck } from 'react-icons/fi';
+import { EDUCATION, PROFILE } from '../data/portfolioData';
 
-const Education = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [message, setMessage] = useState({ text: '', type: '' });
-  const [activeTimeline, setActiveTimeline] = useState(0);
+gsap.registerPlugin(ScrollTrigger);
+
+const Education = ({ onCopyEmail }) => {
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [status, setStatus] = useState({ text: '', type: '' });
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.from('.edu-row', {
+          x: -36,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.edu-list',
+            start: 'top 84%',
+            once: true,
+          },
+        });
+
+        gsap.from('.contact-reveal', {
+          y: 34,
+          opacity: 0,
+          duration: 0.8,
+          stagger: 0.1,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.contact-block',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  const handleCopy = () => {
+    onCopyEmail();
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    
-    const form = e.target;
+    setSubmitting(true);
+    setStatus({ text: '', type: '' });
+
     try {
-      const response = await fetch('https://formsubmit.co/ajax/majidalitangri7@gmail.com', {
+      const res = await fetch(PROFILE.formEndpoint, {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json'
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          name: form.name.value,
-          email: form.email.value,
-          message: form.message.value,
-          _subject: "New message from your portfolio!"
-        })
+          name: form.name,
+          email: form.email,
+          message: form.message,
+        }),
       });
-      
-      const data = await response.json();
-      
-      if (data.success === "true") {
-        setMessage({ text: 'Message sent successfully!', type: 'success' });
-        form.reset();
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setStatus({
+          text: 'Thank you. Your message has been sent and I will reply soon.',
+          type: 'success',
+        });
+        setForm({ name: '', email: '', message: '' });
       } else {
-        throw new Error('Failed to send message');
+        throw new Error(data.error || 'Failed to send message');
       }
-    } catch (error) {
-      setMessage({ text: 'Failed to send message. Please try again.', type: 'error' });
+    } catch (err) {
+      setStatus({
+        text: err.message || 'Unable to send right now. Please write to me directly via email.',
+        type: 'error',
+      });
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
-  const educationData = [
-    {
-      id: 1,
-      institution: "Mehran University of Engineering and Technology",
-      degree: "Bachelor's in Software Engineering",
-      period: "2023-2027",
-      status: "Completed 2nd Year",
-      icon: <FaUniversity className="text-xl" />,
-      details: "Currently pursuing my degree in Computer Science with a focus on software engineering and web development.",
-      achievements: [ "Active in coding competitions"]
-    },
-    {
-      id: 2,
-      institution: "Pakturk International School",
-      degree: "Higher Secondary Education",
-      period: "2023",
-      status: "Completed with Excellence",
-      icon: <FaSchool className="text-xl" />,
-      details: "Completed my intermediate education with focus on pre-engineering subjects.",
-      achievements: ["A+ Grade in Computer Science", "1st Position in Science Fair", "Member of IT Club"]
-    },
-    {
-      id: 3,
-      institution: "Pakturk International School",
-      degree: "Matriculation",
-      period: "2021",
-      status: "Completed with Distinction",
-      icon: <FaGraduationCap className="text-xl" />,
-      details: "Completed my matriculation with science subjects and developed interest in programming.",
-      achievements: ["A+ Grade in Mathematics", "Top 5 in Class", "Science Project Award"]
-    }
-  ];
-
   return (
-    <section id="education-contact" className="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 transition-colors duration-500 relative overflow-hidden">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 relative z-9">
-        {/* Education Section - ENHANCED */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-blue-100 dark:border-gray-700"
-        >
-          <motion.h2 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="text-3xl font-bold text-gray-800 dark:text-white mb-8 flex items-center gap-3"
-          >
-            <div className="p-2 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full text-white">
-              <FaUniversity className="text-xl" />
-            </div>
-            <span>Education Journey</span>
-          </motion.h2>
-     
-          
-          {/* Timeline Content */}
-          <div className="relative">
-            {/* Timeline line */}
-            <div className="absolute left-5 top-0 h-full w-1 bg-blue-200 dark:bg-gray-600 rounded-full"></div>
-            
-            {educationData.map((edu, index) => (
-              <motion.div
+    <section id="education-contact" ref={sectionRef} className="py-24 sm:py-36 px-5 sm:px-10 lg:px-14 relative overflow-hidden">
+      <div className="max-w-[1440px] mx-auto space-y-28">
+        {/* Academic Chapters */}
+        <div>
+          <p className="text-xs uppercase tracking-[0.28em] mb-5" style={{ color: 'var(--accent)' }}>
+            Education
+          </p>
+          <h2 className="font-serif font-normal text-[clamp(2.6rem,5.5vw,4.8rem)] leading-[0.98] tracking-[-0.02em] mb-12">
+            Academic <em className="italic">background</em>
+          </h2>
+
+          <div className="edu-list border-t divide-y" style={{ borderColor: 'var(--hairline)' }}>
+            {EDUCATION.map((edu) => (
+              <div
                 key={edu.id}
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                viewport={{ once: true }}
-                className={`mb-8 ml-2 relative ${activeTimeline !== index ? 'opacity-60' : ''}`}
+                className="edu-row py-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline will-change-transform"
+                style={{ borderColor: 'var(--hairline)' }}
               >
-                {/* Timeline dot */}
-                <div className="absolute -left-9 top-5 w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 flex items-center justify-center text-white shadow-lg border-4 border-white dark:border-gray-800">
-                  {edu.icon}
+                <div className="md:col-span-3 text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--accent)' }}>
+                  {edu.period}
                 </div>
-                <div className="ml-10 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-800 p-6 rounded-2xl shadow-md border border-blue-200 dark:border-gray-600">
-                  <div className="flex justify-between items-start mb-3">
-                    <h3 className="text-xl font-bold text-gray-800 dark:text-white">
-                      {edu.institution}
-                    </h3>
-                    <span className="flex items-center gap-1 text-sm bg-blue-200 dark:bg-blue-900/40 text-blue-800 dark:text-blue-200 px-2 py-1 rounded-full">
-                      <FaCalendarAlt className="text-xs" /> {edu.period}
-                    </span>
-                  </div>
-                  
-                  <p className="text-blue-600 dark:text-blue-400 font-medium mb-2">
-                    {edu.degree}
+                <div className="md:col-span-5">
+                  <h3 className="font-serif text-3xl leading-tight">{edu.degree}</h3>
+                  <p className="font-serif italic text-lg mt-1" style={{ color: 'var(--fg-muted)' }}>
+                    {edu.institution}
                   </p>
-                  
-                  <p className="text-gray-600 dark:text-gray-400 mb-4 text-sm">
-                    {edu.details}
-                  </p>
-                  
-                  <div className="mb-4">
-                    <div className="flex items-center gap-2 mb-2">
-                    
-                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Achievements:</span>
-                    </div>
-                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
-                      {edu.achievements.map((achievement, i) => (
-                        <li key={i} className="flex items-start">
-                          <span className="text-blue-500 mr-2">•</span> {achievement}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  
-                  <div className="bg-blue-200 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 text-xs font-medium px-3 py-1 rounded-full inline-block">
-                    {edu.status}
-                  </div>
                 </div>
-              </motion.div>
+                <div className="md:col-span-4 text-sm leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+                  {edu.details}
+                </div>
+              </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        {/* Contact Section with WORKING FORM */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-lg border border-blue-100 dark:border-gray-700"
-        >
-          <motion.h2 
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            viewport={{ once: true }}
-            className="text-3xl font-bold text-gray-800 dark:text-white mb-8 flex items-center gap-3"
-          >
-            <div className="p-2 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full text-white">
-              <FaEnvelope className="text-xl" />
+        {/* Contact Invitation */}
+        <div className="contact-block grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 pt-10">
+          <div className="contact-reveal lg:col-span-6 space-y-8">
+            <p className="text-xs uppercase tracking-[0.28em]" style={{ color: 'var(--accent)' }}>
+              Contact
+            </p>
+            <h2 className="font-serif font-normal text-[clamp(3rem,6.5vw,5.8rem)] leading-[0.94] tracking-[-0.025em]">
+              Let&apos;s build something <em className="italic" style={{ color: 'var(--accent)' }}>great together.</em>
+            </h2>
+            <p className="text-base sm:text-lg max-w-lg leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+              Open to full-stack engineering roles, internships, and freelance projects worldwide.
+            </p>
+
+            <div className="space-y-4 pt-2">
+              <button
+                type="button"
+                onClick={handleCopy}
+                className="inline-flex items-center gap-3 px-6 py-3.5 rounded-full border text-sm transition-all hover:-translate-y-0.5"
+                style={{ borderColor: 'var(--hairline-strong)', color: 'var(--fg)' }}
+              >
+                <span>{PROFILE.displayEmail}</span>
+                {copied ? <FiCheck style={{ color: 'var(--accent)' }} /> : <FiCopy size={14} className="opacity-65" />}
+              </button>
+
+              <div className="text-sm" style={{ color: 'var(--fg-muted)' }}>
+                {PROFILE.phone} · {PROFILE.location}
+              </div>
             </div>
-            <span>Get In Touch</span>
-          </motion.h2>
-          
-          <div className="space-y-5">
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              viewport={{ once: true }}
-              className="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-blue-200 dark:border-gray-600"
-            >
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-600 dark:text-blue-400">
-                <FaEnvelope size={20} />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800 dark:text-white">Email</h3>
-                <a href="mailto:majidalitangri@gmail.com" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  majidalitangri@gmail.com
-                </a>
-              </div>
-            </motion.div>
-            
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              viewport={{ once: true }}
-              className="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-blue-200 dark:border-gray-600"
-            >
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-600 dark:text-blue-400">
-                <FaPhone size={20} />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800 dark:text-white">Phone</h3>
-                <a href="tel:+923310249986" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
-                  +92 331 0249986
-                </a>
-              </div>
-            </motion.div>
-            
-            <motion.div 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="flex items-start gap-4 p-4 bg-gradient-to-r from-blue-50 to-blue-100 dark:from-gray-700 dark:to-gray-800 rounded-xl border border-blue-200 dark:border-gray-600"
-            >
-              <div className="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-600 dark:text-blue-400">
-                <FaMapMarkerAlt size={20} />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800 dark:text-white">Location</h3>
-                <p className="text-gray-600 dark:text-gray-400">
-                  Hyderabad, Sindh, Pakistan
-                </p>
-              </div>
-            </motion.div>
-            
-            <motion.form 
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-              viewport={{ once: true }}
-              onSubmit={handleSubmit} 
-              className="mt-6 space-y-4"
-            >
-              {message.text && (
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className={`p-3 rounded-md ${
-                    message.type === 'success' 
-                      ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' 
-                      : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
-                  }`}
-                >
-                  {message.text}
-                </motion.div>
-              )}
-              
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ delay: 0.6 }}
-                viewport={{ once: true }}
-              >
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your Name</label>
-                <input 
-                  type="text" 
-                  name="name"
-                  placeholder="Enter your name" 
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800"
-                  required
-                />
-              </motion.div>
-              
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ delay: 0.7 }}
-                viewport={{ once: true }}
-              >
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your Email</label>
-                <input 
-                  type="email" 
-                  name="email"
-                  placeholder="Enter your email" 
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800"
-                  required
-                />
-              </motion.div>
-              
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ delay: 0.8 }}
-                viewport={{ once: true }}
-              >
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Your Message</label>
-                <textarea 
-                  name="message"
-                  placeholder="Type your message here..." 
-                  rows="4"
-                  className="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-gray-800"
-                  required
-                ></textarea>
-              </motion.div>
-              
-              <motion.button 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                type="submit"
-                disabled={isSubmitting}
-                className="flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-medium rounded-lg transition-all duration-300 w-full disabled:opacity-70"
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Sending...
-                  </div>
-                ) : (
-                  <>
-                    <FaPaperPlane /> Send Message
-                  </>
-                )}
-              </motion.button>
-            </motion.form>
           </div>
-        </motion.div>
+
+          {/* Clean Form with Realistic Placeholders */}
+          <form onSubmit={handleSubmit} className="contact-reveal lg:col-span-6 space-y-8">
+            {status.text && (
+              <div
+                role="status"
+                className="py-3 px-5 rounded-2xl border text-sm"
+                style={{
+                  borderColor: status.type === 'success' ? 'var(--accent)' : '#e86f4a',
+                  color: status.type === 'success' ? 'var(--accent)' : '#e86f4a',
+                }}
+              >
+                {status.text}
+              </div>
+            )}
+
+            <label className="block space-y-2 border-b pb-3" style={{ borderColor: 'var(--hairline-strong)' }}>
+              <span className="text-[11px] uppercase tracking-[0.24em]" style={{ color: 'var(--fg-muted)' }}>
+                Your Name
+              </span>
+              <input
+                type="text"
+                name="name"
+                required
+                value={form.name}
+                onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                placeholder="Abdul Majid"
+                className="w-full bg-transparent text-lg outline-none placeholder:opacity-40"
+                style={{ color: 'var(--fg)' }}
+              />
+            </label>
+
+            <label className="block space-y-2 border-b pb-3" style={{ borderColor: 'var(--hairline-strong)' }}>
+              <span className="text-[11px] uppercase tracking-[0.24em]" style={{ color: 'var(--fg-muted)' }}>
+                Email Address
+              </span>
+              <input
+                type="email"
+                name="email"
+                required
+                value={form.email}
+                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                placeholder="example@gmail.com"
+                className="w-full bg-transparent text-lg outline-none placeholder:opacity-40"
+                style={{ color: 'var(--fg)' }}
+              />
+            </label>
+
+            <label className="block space-y-2 border-b pb-3" style={{ borderColor: 'var(--hairline-strong)' }}>
+              <span className="text-[11px] uppercase tracking-[0.24em]" style={{ color: 'var(--fg-muted)' }}>
+                Message
+              </span>
+              <textarea
+                name="message"
+                required
+                rows={3}
+                value={form.message}
+                onChange={(e) => setForm((f) => ({ ...f, message: e.target.value }))}
+                placeholder="Hi Majid, I would like to discuss a project or role with you."
+                className="w-full bg-transparent text-lg outline-none resize-none placeholder:opacity-40"
+                style={{ color: 'var(--fg)' }}
+              />
+            </label>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex items-center gap-3 px-8 py-4 rounded-full text-xs uppercase tracking-[0.24em] font-medium transition-transform duration-300 hover:-translate-y-0.5 disabled:opacity-60 shadow-xl"
+              style={{ backgroundColor: 'var(--fg)', color: 'var(--bg)' }}
+            >
+              <span>{submitting ? 'Sending...' : 'Send Message'}</span>
+              <FiArrowUpRight size={15} />
+            </button>
+          </form>
+        </div>
       </div>
     </section>
   );

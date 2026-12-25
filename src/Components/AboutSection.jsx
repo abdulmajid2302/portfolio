@@ -1,186 +1,156 @@
-import { motion } from 'framer-motion';
-import { FaCode, FaLaptopCode, FaUsers, FaMobileAlt, FaRocket, FaLightbulb, FaPalette, FaServer } from 'react-icons/fa';
-import aboutImage from '../assets/profile.png'; // Replace with your image
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Link } from 'react-router-dom';
+import { FiArrowUpRight } from 'react-icons/fi';
+import { PROFILE, EXPERIENCE } from '../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const AboutSection = () => {
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          '.about-portrait',
+          { y: 40, scale: 0.94, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.9,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: '.about-portrait',
+              start: 'top 85%',
+              once: true,
+            },
+          }
+        );
+
+        gsap.from('.about-story-item', {
+          y: 28,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.about-story',
+            start: 'top 82%',
+            once: true,
+          },
+        });
+
+        gsap.utils.toArray('.exp-row').forEach((row, idx) => {
+          gsap.fromTo(
+            row,
+            { x: idx % 2 === 0 ? -36 : 36, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.8,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: row,
+                start: 'top 86%',
+                once: true,
+              },
+            }
+          );
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
+  }, []);
+
   return (
-    <section id="about" className="py-20 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-900 transition-colors duration-500 relative overflow-hidden">
-      <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-            About <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-500 dark:from-blue-400 dark:to-blue-300">Me</span>
-          </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-            Get to know more about my skills, experience, and what drives me as a developer
-          </p>
-        </motion.div>
-
-        <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-          {/* Image Section */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="lg:w-2/5 flex justify-center w-full"
-          >
-            <div className="relative w-full max-w-sm">
-              <div className="absolute -inset-4 bg-blue-400 dark:bg-blue-600 rounded-full opacity-20 blur-xl animate-pulse"></div>
-              
-              <motion.div 
-                className="absolute inset-0 border-4 border-blue-400/30 dark:border-blue-600/30 rounded-full transform rotate-6 transition-colors duration-500"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              ></motion.div>
-              
-              <motion.div 
-                className="absolute inset-0 border-4 border-blue-300/20 dark:border-blue-700/20 rounded-full transform -rotate-12 transition-colors duration-500"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-              ></motion.div>
-              
-              <div className="relative overflow-hidden rounded-2xl shadow-2xl">
-                <motion.img 
-                  src={aboutImage} 
-                  alt="Abdul Majid - Full Stack Developer"
-                  className="w-full h-auto object-cover"
-                  whileHover={{ scale: 1.03 }}
-                  transition={{ duration: 0.3 }}
-                />
-              </div>
-
-              {/* Floating elements around the image */}
-              <motion.div 
-                className="absolute -top-2 -right-2 w-6 h-6 bg-blue-500 rounded-full"
-                animate={{ y: [0, -10, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              ></motion.div>
-              <motion.div 
-                className="absolute -bottom-2 -left-2 w-4 h-4 bg-blue-400 rounded-full"
-                animate={{ y: [0, 10, 0] }}
-                transition={{ duration: 4, repeat: Infinity, delay: 0.5 }}
-              ></motion.div>
-              <motion.div 
-                className="absolute top-4 -left-4 w-5 h-5 bg-blue-600 rounded-full"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 5, repeat: Infinity, delay: 1 }}
-              ></motion.div>
-            </div>
-          </motion.div>
-
-          {/* Content Section */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            viewport={{ once: true }}
-            className="lg:w-3/5 w-full"
-          >
-            <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-6">
-              I'm <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-blue-500 dark:from-blue-400 dark:to-blue-300">Abdul Majid</span>, a Full Stack Developer
-            </h3>
-            
-            <p className="text-gray-600 dark:text-gray-300 mb-8 text-lg leading-relaxed">
-              With 1.5 years of professional experience, I specialize in creating responsive, 
-              user-friendly web applications. I completed my remote internship as a Frontend 
-              Developer at Husbar, where I built multiple projects through team collaboration 
-              and consistently satisfied clients with my work.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {/* Card 1 */}
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl border border-blue-100 dark:border-gray-700"
-              >
-                <div className="text-blue-600 dark:text-blue-400 text-3xl mb-4">
-                  <FaCode />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Clean Code</h4>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Writing maintainable, efficient code with best practices and modern patterns
-                </p>
-              </motion.div>
-
-              {/* Card 2 */}
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl border border-blue-100 dark:border-gray-700"
-              >
-                <div className="text-blue-600 dark:text-blue-400 text-3xl mb-4">
-                  <FaServer />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Full Stack</h4>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Building complete applications with both frontend and backend technologies
-                </p>
-              </motion.div>
-
-              {/* Card 3 */}
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl border border-blue-100 dark:border-gray-700"
-              >
-                <div className="text-blue-600 dark:text-blue-400 text-3xl mb-4">
-                  <FaUsers />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Teamwork</h4>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Collaborating effectively using Git, Agile methods, and clear communication
-                </p>
-              </motion.div>
-
-              {/* Card 4 */}
-              <motion.div
-                whileHover={{ y: -5 }}
-                className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg transition-all duration-300 hover:shadow-xl border border-blue-100 dark:border-gray-700"
-              >
-                <div className="text-blue-600 dark:text-blue-400 text-3xl mb-4">
-                  <FaRocket />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-800 dark:text-white mb-2">Fast Delivery</h4>
-                <p className="text-gray-600 dark:text-gray-300 text-sm">
-                  Delivering high-quality solutions quickly with efficient development processes
-                </p>
-              </motion.div>
-            </div>
-
-            {/* Tech Stack */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-              viewport={{ once: true }}
-              className="mt-10"
+    <section id="about" ref={sectionRef} className="py-24 sm:py-36 px-5 sm:px-10 lg:px-14 relative overflow-hidden">
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 items-start">
+        {/* Left: Sculptural Arch Portrait */}
+        <div className="about-portrait lg:col-span-5 lg:sticky lg:top-28">
+          <div className="max-w-md mx-auto lg:mx-0">
+            <div
+              className="arch-frame overflow-hidden aspect-[4/5] shadow-2xl border"
+              style={{ borderColor: 'var(--hairline)', backgroundColor: 'var(--bg-soft)' }}
             >
-              <h4 className="text-xl font-semibold text-gray-800 dark:text-white mb-4">Tech Stack</h4>
-              <div className="flex flex-wrap gap-3">
-                {[
-                  { name: 'JavaScript', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' },
-                  { name: 'React', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' },
-                  { name: 'Node.js', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' },
-                  { name: 'Express', color: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300' },
-                  { name: 'MongoDB', color: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300' },
-                  { name: 'Tailwind', color: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300' },
-                  { name: 'Git', color: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' },
-                  { name: 'AWS', color: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300' },
-                ].map((tech, index) => (
-                  <span
-                    key={index}
-                    className={`px-3 py-1 rounded-full text-sm font-medium ${tech.color}`}
-                  >
-                    {tech.name}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
+              <img
+                src={PROFILE.avatar}
+                alt="Abdul Majid, Software Engineer"
+                className="w-full h-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+              />
+            </div>
+            <div className="mt-5 flex items-center justify-between text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
+              <span>Portrait · Jamshoro</span>
+              <span style={{ color: 'var(--accent)' }}>B.E. &apos;27</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Narrative & Experience */}
+        <div className="lg:col-span-7 space-y-16">
+          <div className="about-story space-y-6">
+            <p className="about-story-item text-xs uppercase tracking-[0.28em]" style={{ color: 'var(--accent)' }}>
+              About Me
+            </p>
+            <h2 className="about-story-item font-serif font-normal text-[clamp(2.6rem,5.5vw,4.8rem)] leading-[1.02] tracking-[-0.02em]">
+              Engineering with an eye for <em className="italic">clarity</em>.
+            </h2>
+            <p className="about-story-item text-base sm:text-lg leading-relaxed" style={{ color: 'var(--fg-muted)' }}>
+              {PROFILE.bio}
+            </p>
+            <div className="about-story-item pt-2">
+              <Link
+                to="/about"
+                className="editorial-link text-xs uppercase tracking-[0.22em]"
+                style={{ color: 'var(--fg)' }}
+              >
+                Read Full Story <FiArrowUpRight size={14} style={{ color: 'var(--accent)' }} />
+              </Link>
+            </div>
+          </div>
+
+          {/* Hairline Experience List */}
+          <div className="pt-4">
+            <p className="text-xs uppercase tracking-[0.28em] mb-8" style={{ color: 'var(--accent)' }}>
+              Experience
+            </p>
+            <div className="border-t divide-y" style={{ borderColor: 'var(--hairline)' }}>
+              {EXPERIENCE.map((item) => (
+                <div
+                  key={item.id}
+                  className="exp-row py-8 space-y-3 will-change-transform"
+                  style={{ borderColor: 'var(--hairline)' }}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                    <h3 className="font-serif text-3xl sm:text-4xl">
+                      {item.company}
+                    </h3>
+                    <span className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
+                      {item.period}
+                    </span>
+                  </div>
+                  <div className="font-serif italic text-xl" style={{ color: 'var(--accent)' }}>
+                    {item.role} · {item.mode}
+                  </div>
+                  <p className="text-sm sm:text-base leading-relaxed max-w-2xl" style={{ color: 'var(--fg-muted)' }}>
+                    {item.summary}
+                  </p>
+                  <div className="pt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs uppercase tracking-[0.16em]" style={{ color: 'var(--fg-muted)' }}>
+                    {item.stack.map((tech) => (
+                      <span key={tech}>{tech}</span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
