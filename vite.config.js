@@ -62,7 +62,7 @@ function localApiPlugin() {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), localApiPlugin()],
-  base: './',
+  base: '/',
   css: {
     postcss: {
       plugins: [tailwindcss, autoprefixer],

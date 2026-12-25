@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Link } from 'react-router-dom';
 import { FiArrowUpRight, FiExternalLink, FiGithub } from 'react-icons/fi';
 import { PROJECTS } from '../data/portfolioData';
 
@@ -51,13 +52,13 @@ const ProjectsSection = ({ onOpenProject, pinned = true }) => {
   }, [pinned]);
 
   return (
-    <section
-      id="projects"
-      ref={wrapperRef}
-      className={`relative overflow-hidden ${
-        pinned ? 'lg:min-h-screen lg:flex lg:flex-col lg:justify-center py-20 lg:py-0' : 'py-20'
-      }`}
-    >
+    <div id="projects" className="relative">
+      <section
+        ref={wrapperRef}
+        className={`relative overflow-hidden ${
+          pinned ? 'lg:min-h-screen lg:flex lg:flex-col lg:justify-center py-20 lg:py-0' : 'py-20'
+        }`}
+      >
       <div className="max-w-[1440px] mx-auto w-full px-5 sm:px-10 lg:px-14 mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-[0.28em] mb-3" style={{ color: 'var(--accent)' }}>
@@ -68,9 +69,20 @@ const ProjectsSection = ({ onOpenProject, pinned = true }) => {
           </h2>
         </div>
 
-        <p className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
-          {pinned ? 'Scroll to glide across 6 builds →' : `${PROJECTS.length} production builds`}
-        </p>
+        <div className="flex items-center gap-5">
+          <p className="text-xs uppercase tracking-[0.2em]" style={{ color: 'var(--fg-muted)' }}>
+            {pinned ? 'Scroll to glide across 6 builds →' : `${PROJECTS.length} production builds`}
+          </p>
+          {pinned && (
+            <Link
+              to="/projects"
+              className="editorial-link text-xs uppercase tracking-[0.2em] font-medium"
+              style={{ color: 'var(--fg)' }}
+            >
+              All Projects <FiArrowUpRight size={14} style={{ color: 'var(--accent)' }} />
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Horizontal Pinned Reel */}
@@ -190,7 +202,8 @@ const ProjectsSection = ({ onOpenProject, pinned = true }) => {
           </div>
         </div>
       )}
-    </section>
+      </section>
+    </div>
   );
 };
 

@@ -42,10 +42,14 @@ const App = () => {
     if (location.pathname === '/' && location.hash) {
       const id = location.hash.slice(1);
       setTimeout(() => {
+        ScrollTrigger.refresh();
         document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 120);
+      }, 150);
+    } else {
+      window.scrollTo(0, 0);
+      setTimeout(() => ScrollTrigger.refresh(), 60);
     }
-  }, [location]);
+  }, [location.pathname, location.hash]);
 
   const handleToggleTheme = useCallback(() => {
     setDarkMode((prev) => !prev);
@@ -126,6 +130,17 @@ const App = () => {
           <Route
             path="/projects"
             element={<Projectspage onOpenProject={setActiveProject} />}
+          />
+          <Route
+            path="*"
+            element={
+              <Home
+                darkMode={darkMode}
+                onOpenProject={setActiveProject}
+                onDownloadCV={handleDownloadCV}
+                onCopyEmail={handleCopyEmail}
+              />
+            }
           />
         </Routes>
       </main>

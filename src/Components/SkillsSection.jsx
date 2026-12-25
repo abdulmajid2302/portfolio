@@ -17,14 +17,14 @@ const SkillsSection = () => {
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
         gsap.from('.skill-row', {
-          y: 30,
-          opacity: 0,
+          y: 24,
           duration: 0.7,
           stagger: 0.1,
           ease: 'power3.out',
+          clearProps: 'transform',
           scrollTrigger: {
             trigger: '.skills-list',
-            start: 'top 84%',
+            start: 'top 88%',
             once: true,
           },
         });

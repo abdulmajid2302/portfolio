@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { FiArrowUpRight } from 'react-icons/fi';
 import { PROFILE, EXPERIENCE } from '../data/portfolioData';
 
@@ -9,6 +9,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const AboutSection = () => {
   const sectionRef = useRef(null);
+  const location = useLocation();
+  const isAboutPage = location.pathname === '/about';
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -17,30 +19,29 @@ const AboutSection = () => {
       const ctx = gsap.context(() => {
         gsap.fromTo(
           '.about-portrait',
-          { y: 40, scale: 0.94, opacity: 0 },
+          { y: 24, scale: 0.96 },
           {
             y: 0,
             scale: 1,
-            opacity: 1,
-            duration: 0.9,
+            duration: 0.85,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: '.about-portrait',
-              start: 'top 85%',
+              start: 'top 88%',
               once: true,
             },
           }
         );
 
         gsap.from('.about-story-item', {
-          y: 28,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.12,
+          y: 22,
+          duration: 0.7,
+          stagger: 0.1,
           ease: 'power3.out',
+          clearProps: 'transform',
           scrollTrigger: {
             trigger: '.about-story',
-            start: 'top 82%',
+            start: 'top 88%',
             once: true,
           },
         });
@@ -48,15 +49,15 @@ const AboutSection = () => {
         gsap.utils.toArray('.exp-row').forEach((row, idx) => {
           gsap.fromTo(
             row,
-            { x: idx % 2 === 0 ? -36 : 36, opacity: 0 },
+            { x: idx % 2 === 0 ? -30 : 30 },
             {
               x: 0,
-              opacity: 1,
-              duration: 0.8,
+              duration: 0.75,
               ease: 'power3.out',
+              clearProps: 'transform',
               scrollTrigger: {
                 trigger: row,
-                start: 'top 86%',
+                start: 'top 90%',
                 once: true,
               },
             }
@@ -106,13 +107,23 @@ const AboutSection = () => {
               {PROFILE.bio}
             </p>
             <div className="about-story-item pt-2">
-              <Link
-                to="/about"
-                className="editorial-link text-xs uppercase tracking-[0.22em]"
-                style={{ color: 'var(--fg)' }}
-              >
-                Read Full Story <FiArrowUpRight size={14} style={{ color: 'var(--accent)' }} />
-              </Link>
+              {isAboutPage ? (
+                <Link
+                  to="/#education-contact"
+                  className="editorial-link text-xs uppercase tracking-[0.22em]"
+                  style={{ color: 'var(--fg)' }}
+                >
+                  Get In Touch <FiArrowUpRight size={14} style={{ color: 'var(--accent)' }} />
+                </Link>
+              ) : (
+                <Link
+                  to="/about"
+                  className="editorial-link text-xs uppercase tracking-[0.22em]"
+                  style={{ color: 'var(--fg)' }}
+                >
+                  Read Full Story <FiArrowUpRight size={14} style={{ color: 'var(--accent)' }} />
+                </Link>
+              )}
             </div>
           </div>
 
